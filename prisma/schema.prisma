@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Member {
+  id         String   @id @default(cuid())
+  firstName  String
+  lastName   String
+  email      String   @unique
+  phone      String
+  gender     String   @default("male")
+  joinDate   DateTime @default(now())
+  status     String   @default("active")
+  address    String?
+  emergencyContact String?
+  notes      String?
+
+  memberships Membership[]
+  attendance  Attendance[]
+  payments    Payment[]
+}
+
+model Plan {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  duration    Int
+  durationUnit String @default("months")
+  price       Float
+  features    String?
+  isActive    Boolean  @default(true)
+
+  memberships Membership[]
+}
+
+model Membership {
+  id         String   @id @default(cuid())
+  memberId   String
+  planId     String
+  startDate  DateTime @default(now())
+  endDate    DateTime
+  status     String   @default("active")
+
+  member     Member   @relation(fields: [memberId], references: [id])
+  plan       Plan     @relation(fields: [planId], references: [id])
+  payments   Payment[]
+}
+
+model Attendance {
+  id        String   @id @default(cuid())
+  memberId  String
+  date      DateTime @default(now())
+  checkIn   DateTime
+  checkOut  DateTime?
+
+  member    Member   @relation(fields: [memberId], references: [id])
+}
+
+model Payment {
+  id           String   @id @default(cuid())
+  memberId     String
+  membershipId String
+  amount       Float
+  paymentDate  DateTime @default(now())
+  paymentMethod String  @default("cash")
+  status       String   @default("completed")
+  receiptNumber String?
+
+  member       Member     @relation(fields: [memberId], references: [id])
+  membership   Membership @relation(fields: [membershipId], references: [id])
+}
+
+model Trainer {
+  id         String   @id @default(cuid())
+  firstName  String
+  lastName   String
+  email      String   @unique
+  phone      String
+  specialization String
+  certification String?
+  hireDate   DateTime @default(now())
+  status     String   @default("active")
+  salary     Float?
+}
+
+model Equipment {
+  id           String   @id @default(cuid())
+  name         String
+  category     String
+  brand        String?
+  model        String?
+  serialNumber String?
+  purchaseDate DateTime?
+  condition    String   @default("good")
+  lastMaintenance DateTime?
+  nextMaintenance DateTime?
+  status       String   @default("available")
+  notes        String?
+}
